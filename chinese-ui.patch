@@ -1,0 +1,1913 @@
+diff --git a/grapher/AboutBox.Designer.cs b/grapher/AboutBox.Designer.cs
+index d5ab082..95b77a6 100644
+--- a/grapher/AboutBox.Designer.cs
++++ b/grapher/AboutBox.Designer.cs
+@@ -80,7 +80,7 @@ namespace grapher
+             this.labelVersion.Name = "labelVersion";
+             this.labelVersion.Size = new System.Drawing.Size(131, 17);
+             this.labelVersion.TabIndex = 0;
+-            this.labelVersion.Text = "GUI Version";
++            this.labelVersion.Text = "界面版本";
+             this.labelVersion.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // okButton
+@@ -91,7 +91,7 @@ namespace grapher
+             this.okButton.Name = "okButton";
+             this.okButton.Size = new System.Drawing.Size(75, 23);
+             this.okButton.TabIndex = 24;
+-            this.okButton.Text = "&OK";
++            this.okButton.Text = "确定(&O)";
+             // 
+             // labelDriverVersion
+             // 
+@@ -102,7 +102,7 @@ namespace grapher
+             this.labelDriverVersion.Name = "labelDriverVersion";
+             this.labelDriverVersion.Size = new System.Drawing.Size(131, 17);
+             this.labelDriverVersion.TabIndex = 25;
+-            this.labelDriverVersion.Text = "Driver Version";
++            this.labelDriverVersion.Text = "驱动版本";
+             this.labelDriverVersion.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // AboutBox
+@@ -120,7 +120,7 @@ namespace grapher
+             this.ShowIcon = false;
+             this.ShowInTaskbar = false;
+             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+-            this.Text = "AboutBox";
++            this.Text = "关于 Raw Accel";
+             this.tableLayoutPanel.ResumeLayout(false);
+             ((System.ComponentModel.ISupportInitialize)(this.logoPictureBox)).EndInit();
+             this.ResumeLayout(false);
+diff --git a/grapher/AboutBox.cs b/grapher/AboutBox.cs
+index 5547c59..24fe641 100644
+--- a/grapher/AboutBox.cs
++++ b/grapher/AboutBox.cs
+@@ -14,9 +14,9 @@ namespace grapher
+         public AboutBox(Version driver)
+         {
+             InitializeComponent();
+-            this.Text = String.Format("About {0}", AssemblyTitle);
+-            this.labelVersion.Text = String.Format("GUI Version {0}", AssemblyVersion);
+-            this.labelDriverVersion.Text = String.Format("Driver Version {0}", driver.ToString());
++            this.Text = String.Format("关于 {0}", AssemblyTitle);
++            this.labelVersion.Text = String.Format("界面版本 {0}", AssemblyVersion);
++            this.labelDriverVersion.Text = String.Format("驱动版本 {0}", driver.ToString());
+         }
+ 
+         #region Assembly Attribute Accessors
+diff --git a/grapher/Common/Constants.cs b/grapher/Common/Constants.cs
+index b462803..e43ae70 100644
+--- a/grapher/Common/Constants.cs
++++ b/grapher/Common/Constants.cs
+@@ -91,31 +91,31 @@ namespace grapher.Common
+         public const string GainCapFormatString = "0.##";
+ 
+         /// <summary> Format string for shortened x and y dropdowns. </summary>
+-        public const string AccelDropDownDefaultFullText = "Acceleration Type";
++        public const string AccelDropDownDefaultFullText = "加速类型";
+ 
+         /// <summary> Format string for default dropdowns. </summary>
+-        public const string AccelDropDownDefaultShortText = "Accel Type";
++        public const string AccelDropDownDefaultShortText = "加速类型";
+ 
+         /// <summary> Default text to be displayed on write button. </summary>
+-        public const string WriteButtonDefaultText = "Apply";
++        public const string WriteButtonDefaultText = "应用";
+ 
+         /// <summary> Default text to be displayed on toggle button. </summary>
+-        public const string ToggleButtonDefaultText = "Toggle";
++        public const string ToggleButtonDefaultText = "开关";
+ 
+         /// <summary> Default text to be displayed on button delay. </summary>
+-        public const string ButtonDelayText = "Delay";
++        public const string ButtonDelayText = "延迟";
+         
+         /// <summary> Default text to be displayed on button delay. </summary>
+-        public const string ResetButtonText = "Reset";
++        public const string ResetButtonText = "重置";
+         
+         /// <summary> Title of sensitivity chart. </summary>
+-        public const string SensitivityChartTitle = "Sensitivity";
++        public const string SensitivityChartTitle = "灵敏度";
+ 
+         /// <summary> Title of velocity chart. </summary>
+-        public const string VelocityChartTitle = "Velocity";
++        public const string VelocityChartTitle = "速度";
+ 
+         /// <summary> Title of gain chart. </summary>
+-        public const string GainChartTitle = "Gain";
++        public const string GainChartTitle = "增益";
+ 
+         /// <summary> Text for x component. </summary>
+         public const string XComponent = "X";
+@@ -129,10 +129,10 @@ namespace grapher.Common
+         public const string GuiConfigFileName = ".config";
+ 
+         /// <summary> Text to directionality panel title when panel is closed. </summary>
+-        public const string DirectionalityTitleClosed = "Anisotropy \u25BC";
++        public const string DirectionalityTitleClosed = "各向异性 \u25BC";
+ 
+         /// <summary> Text to directionality panel title when panel is open. </summary>
+-        public const string DirectionalityTitleOpen = "Anisotropy \u25B2";
++        public const string DirectionalityTitleOpen = "各向异性 \u25B2";
+ 
+         /// <summary> Style used by System.Double.Parse </summary>
+         public const NumberStyles FloatStyle = NumberStyles.Float | NumberStyles.AllowThousands;
+@@ -153,7 +153,7 @@ namespace grapher.Common
+         #region ReadOnly
+ 
+         /// <summary> Default last mouse move label text format. </summary>
+-        public static readonly string MouseMoveDefaultFormat = "Last (x, y): ({0}, {1})";
++        public static readonly string MouseMoveDefaultFormat = "上次移动 (x, y): ({0}, {1})";
+ 
+         /// <summary> Last mouse move label text format when last input was from a dpi normalized device. </summary>
+         public static readonly string MouseMoveNormalizedFormat = $"{MouseMoveDefaultFormat} (n)";
+diff --git a/grapher/DeviceMenuForm.cs b/grapher/DeviceMenuForm.cs
+index dd946f4..67139a5 100644
+--- a/grapher/DeviceMenuForm.cs
++++ b/grapher/DeviceMenuForm.cs
+@@ -36,10 +36,10 @@ namespace grapher
+                 };
+             }
+ 
+-            DpiLabel = MakeConfigLabel("DPI:");
+-            RateLabel = MakeConfigLabel("Polling rate:");
+-            DisableLabel = MakeConfigLabel("Disable:");
+-            OverrideLabel = MakeConfigLabel("Override defaults:");
++            DpiLabel = MakeConfigLabel("DPI：");
++            RateLabel = MakeConfigLabel("回报率：");
++            DisableLabel = MakeConfigLabel("禁用：");
++            OverrideLabel = MakeConfigLabel("覆盖默认设置：");
+ 
+             var maxLabel = OverrideLabel;
+             tablePanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 2));
+@@ -61,7 +61,7 @@ namespace grapher
+ 
+             DefaultDisableCheck = new CheckBox
+             {
+-                Text = "Disable by default",
++                Text = "默认禁用",
+                 AutoSize = true,
+                 Checked = defaultConfig.disable,
+             };
+@@ -79,7 +79,7 @@ namespace grapher
+ 
+             var applyButton = new Button
+             {
+-                Text = "Apply",
++                Text = "应用",
+                 DialogResult = DialogResult.OK,
+             };
+ 
+@@ -87,7 +87,7 @@ namespace grapher
+                 applyButton,
+                 new Button
+                 {
+-                    Text = "Cancel",
++                    Text = "取消",
+                     DialogResult = DialogResult.Cancel,
+                 },
+             });
+@@ -185,19 +185,19 @@ namespace grapher
+             Disposed += OnDispose;
+ 
+             var toolTip = new ToolTip();
+-            toolTip.SetToolTip(IdText, "Device ID");
++            toolTip.SetToolTip(IdText, "设备 ID");
+ 
+-            var rateTip = "Keep at 0 for automatic adjustment";
++            var rateTip = "保持为 0 可自动调整";
+             toolTip.SetToolTip(RateInput, rateTip);
+             toolTip.SetToolTip(RateLabel, rateTip);
+ 
+-            var dpiTip = "Normalizes sensitivity and input speed to 1000 DPI";
++            var dpiTip = "将灵敏度和输入速度归一化到 1000 DPI";
+             toolTip.SetToolTip(DpiInput, dpiTip);
+             toolTip.SetToolTip(DpiLabel, dpiTip);
+ 
+ 
+             Name = "DeviceMenuForm";
+-            Text = "Devices";
++            Text = "设备";
+             MaximizeBox = false;
+             MinimizeBox = false;
+             FormBorderStyle = FormBorderStyle.FixedDialog;
+diff --git a/grapher/Form1.Designer.cs b/grapher/Form1.Designer.cs
+index d6311cc..8615295 100644
+--- a/grapher/Form1.Designer.cs
++++ b/grapher/Form1.Designer.cs
+@@ -488,7 +488,7 @@ namespace grapher
+             this.CapTypeActiveYLabelPower.Name = "CapTypeActiveYLabelPower";
+             this.CapTypeActiveYLabelPower.Size = new System.Drawing.Size(16, 13);
+             this.CapTypeActiveYLabelPower.TabIndex = 220;
+-            this.CapTypeActiveYLabelPower.Text = "In";
++            this.CapTypeActiveYLabelPower.Text = "输入";
+             // 
+             // CapTypeActiveXLabelPower
+             // 
+@@ -497,7 +497,7 @@ namespace grapher
+             this.CapTypeActiveXLabelPower.Name = "CapTypeActiveXLabelPower";
+             this.CapTypeActiveXLabelPower.Size = new System.Drawing.Size(16, 13);
+             this.CapTypeActiveXLabelPower.TabIndex = 219;
+-            this.CapTypeActiveXLabelPower.Text = "In";
++            this.CapTypeActiveXLabelPower.Text = "输入";
+             // 
+             // outCapLabelYPower
+             // 
+@@ -506,7 +506,7 @@ namespace grapher
+             this.outCapLabelYPower.Name = "outCapLabelYPower";
+             this.outCapLabelYPower.Size = new System.Drawing.Size(64, 13);
+             this.outCapLabelYPower.TabIndex = 218;
+-            this.outCapLabelYPower.Text = "Cap: Output";
++            this.outCapLabelYPower.Text = "限制: 输出";
+             // 
+             // inCapLabelYPower
+             // 
+@@ -515,7 +515,7 @@ namespace grapher
+             this.inCapLabelYPower.Name = "inCapLabelYPower";
+             this.inCapLabelYPower.Size = new System.Drawing.Size(56, 13);
+             this.inCapLabelYPower.TabIndex = 217;
+-            this.inCapLabelYPower.Text = "Cap: Input";
++            this.inCapLabelYPower.Text = "限制: 输入";
+             // 
+             // CapTypeLabelYPower
+             // 
+@@ -524,7 +524,7 @@ namespace grapher
+             this.CapTypeLabelYPower.Name = "CapTypeLabelYPower";
+             this.CapTypeLabelYPower.Size = new System.Drawing.Size(53, 13);
+             this.CapTypeLabelYPower.TabIndex = 216;
+-            this.CapTypeLabelYPower.Text = "Cap Type";
++            this.CapTypeLabelYPower.Text = "限制类型";
+             // 
+             // outCapLabelXPower
+             // 
+@@ -533,7 +533,7 @@ namespace grapher
+             this.outCapLabelXPower.Name = "outCapLabelXPower";
+             this.outCapLabelXPower.Size = new System.Drawing.Size(64, 13);
+             this.outCapLabelXPower.TabIndex = 215;
+-            this.outCapLabelXPower.Text = "Cap: Output";
++            this.outCapLabelXPower.Text = "限制: 输出";
+             // 
+             // inCapLabelXPower
+             // 
+@@ -542,7 +542,7 @@ namespace grapher
+             this.inCapLabelXPower.Name = "inCapLabelXPower";
+             this.inCapLabelXPower.Size = new System.Drawing.Size(56, 13);
+             this.inCapLabelXPower.TabIndex = 214;
+-            this.inCapLabelXPower.Text = "Cap: Input";
++            this.inCapLabelXPower.Text = "限制: 输入";
+             // 
+             // CapTypeLabelXPower
+             // 
+@@ -551,7 +551,7 @@ namespace grapher
+             this.CapTypeLabelXPower.Name = "CapTypeLabelXPower";
+             this.CapTypeLabelXPower.Size = new System.Drawing.Size(53, 13);
+             this.CapTypeLabelXPower.TabIndex = 213;
+-            this.CapTypeLabelXPower.Text = "Cap Type";
++            this.CapTypeLabelXPower.Text = "限制类型";
+             // 
+             // CapTypeActiveYLabelClassic
+             // 
+@@ -560,7 +560,7 @@ namespace grapher
+             this.CapTypeActiveYLabelClassic.Name = "CapTypeActiveYLabelClassic";
+             this.CapTypeActiveYLabelClassic.Size = new System.Drawing.Size(16, 13);
+             this.CapTypeActiveYLabelClassic.TabIndex = 206;
+-            this.CapTypeActiveYLabelClassic.Text = "In";
++            this.CapTypeActiveYLabelClassic.Text = "输入";
+             // 
+             // CapTypeActiveXLabelClassic
+             // 
+@@ -569,7 +569,7 @@ namespace grapher
+             this.CapTypeActiveXLabelClassic.Name = "CapTypeActiveXLabelClassic";
+             this.CapTypeActiveXLabelClassic.Size = new System.Drawing.Size(16, 13);
+             this.CapTypeActiveXLabelClassic.TabIndex = 205;
+-            this.CapTypeActiveXLabelClassic.Text = "In";
++            this.CapTypeActiveXLabelClassic.Text = "输入";
+             // 
+             // OutCapActiveYLabelClassic
+             // 
+@@ -596,7 +596,7 @@ namespace grapher
+             this.outCapLabelYClassic.Name = "outCapLabelYClassic";
+             this.outCapLabelYClassic.Size = new System.Drawing.Size(64, 13);
+             this.outCapLabelYClassic.TabIndex = 202;
+-            this.outCapLabelYClassic.Text = "Cap: Output";
++            this.outCapLabelYClassic.Text = "限制: 输出";
+             // 
+             // outCapLabelXClassic
+             // 
+@@ -605,7 +605,7 @@ namespace grapher
+             this.outCapLabelXClassic.Name = "outCapLabelXClassic";
+             this.outCapLabelXClassic.Size = new System.Drawing.Size(64, 13);
+             this.outCapLabelXClassic.TabIndex = 201;
+-            this.outCapLabelXClassic.Text = "Cap: Output";
++            this.outCapLabelXClassic.Text = "限制: 输出";
+             // 
+             // CapTypeLabelYClassic
+             // 
+@@ -614,7 +614,7 @@ namespace grapher
+             this.CapTypeLabelYClassic.Name = "CapTypeLabelYClassic";
+             this.CapTypeLabelYClassic.Size = new System.Drawing.Size(53, 13);
+             this.CapTypeLabelYClassic.TabIndex = 198;
+-            this.CapTypeLabelYClassic.Text = "Cap Type";
++            this.CapTypeLabelYClassic.Text = "限制类型";
+             // 
+             // CapTypeLabelXClassic
+             // 
+@@ -623,7 +623,7 @@ namespace grapher
+             this.CapTypeLabelXClassic.Name = "CapTypeLabelXClassic";
+             this.CapTypeLabelXClassic.Size = new System.Drawing.Size(53, 13);
+             this.CapTypeLabelXClassic.TabIndex = 197;
+-            this.CapTypeLabelXClassic.Text = "Cap Type";
++            this.CapTypeLabelXClassic.Text = "限制类型";
+             // 
+             // VertHorzRatioLabel
+             // 
+@@ -632,7 +632,7 @@ namespace grapher
+             this.VertHorzRatioLabel.Name = "VertHorzRatioLabel";
+             this.VertHorzRatioLabel.Size = new System.Drawing.Size(59, 13);
+             this.VertHorzRatioLabel.TabIndex = 194;
+-            this.VertHorzRatioLabel.Text = "Y to X ratio";
++            this.VertHorzRatioLabel.Text = "Y/X 比例";
+             // 
+             // SmoothActiveYLabel
+             // 
+@@ -650,7 +650,7 @@ namespace grapher
+             this.smoothLabelY.Name = "smoothLabelY";
+             this.smoothLabelY.Size = new System.Drawing.Size(43, 13);
+             this.smoothLabelY.TabIndex = 192;
+-            this.smoothLabelY.Text = "Smooth";
++            this.smoothLabelY.Text = "平滑";
+             // 
+             // SmoothActiveXLabel
+             // 
+@@ -668,7 +668,7 @@ namespace grapher
+             this.smoothLabelX.Name = "smoothLabelX";
+             this.smoothLabelX.Size = new System.Drawing.Size(43, 13);
+             this.smoothLabelX.TabIndex = 190;
+-            this.smoothLabelX.Text = "Smooth";
++            this.smoothLabelX.Text = "平滑";
+             // 
+             // GammaActiveYLabel
+             // 
+@@ -713,7 +713,7 @@ namespace grapher
+             this.gammaLabelY.Name = "gammaLabelY";
+             this.gammaLabelY.Size = new System.Drawing.Size(67, 13);
+             this.gammaLabelY.TabIndex = 183;
+-            this.gammaLabelY.Text = "Gamma";
++            this.gammaLabelY.Text = "伽马";
+             // 
+             // gammaLabelX
+             // 
+@@ -722,7 +722,7 @@ namespace grapher
+             this.gammaLabelX.Name = "gammaLabelX";
+             this.gammaLabelX.Size = new System.Drawing.Size(67, 13);
+             this.gammaLabelX.TabIndex = 182;
+-            this.gammaLabelX.Text = "Gamma";
++            this.gammaLabelX.Text = "伽马";
+             // 
+             // decayRateLabelY
+             // 
+@@ -731,7 +731,7 @@ namespace grapher
+             this.decayRateLabelY.Name = "decayRateLabelY";
+             this.decayRateLabelY.Size = new System.Drawing.Size(64, 13);
+             this.decayRateLabelY.TabIndex = 181;
+-            this.decayRateLabelY.Text = "Decay Rate";
++            this.decayRateLabelY.Text = "衰减率";
+             // 
+             // decayRateLabelX
+             // 
+@@ -740,7 +740,7 @@ namespace grapher
+             this.decayRateLabelX.Name = "decayRateLabelX";
+             this.decayRateLabelX.Size = new System.Drawing.Size(64, 13);
+             this.decayRateLabelX.TabIndex = 180;
+-            this.decayRateLabelX.Text = "Decay Rate";
++            this.decayRateLabelX.Text = "衰减率";
+             // 
+             // PowerClassicActiveYLabel
+             // 
+@@ -767,7 +767,7 @@ namespace grapher
+             this.powerLabelY.Name = "powerLabelY";
+             this.powerLabelY.Size = new System.Drawing.Size(37, 13);
+             this.powerLabelY.TabIndex = 173;
+-            this.powerLabelY.Text = "Power";
++            this.powerLabelY.Text = "幂";
+             // 
+             // powerLabelX
+             // 
+@@ -776,7 +776,7 @@ namespace grapher
+             this.powerLabelX.Name = "powerLabelX";
+             this.powerLabelX.Size = new System.Drawing.Size(37, 13);
+             this.powerLabelX.TabIndex = 172;
+-            this.powerLabelX.Text = "Power";
++            this.powerLabelX.Text = "幂";
+             // 
+             // YLutActiveValuesBox
+             // 
+@@ -821,7 +821,7 @@ namespace grapher
+             this.YLutApplyLabel.Name = "YLutApplyLabel";
+             this.YLutApplyLabel.Size = new System.Drawing.Size(47, 13);
+             this.YLutApplyLabel.TabIndex = 163;
+-            this.YLutApplyLabel.Text = "Apply as";
++            this.YLutApplyLabel.Text = "应用为";
+             // 
+             // XLutApplyLabel
+             // 
+@@ -830,7 +830,7 @@ namespace grapher
+             this.XLutApplyLabel.Name = "XLutApplyLabel";
+             this.XLutApplyLabel.Size = new System.Drawing.Size(47, 13);
+             this.XLutApplyLabel.TabIndex = 162;
+-            this.XLutApplyLabel.Text = "Apply as";
++            this.XLutApplyLabel.Text = "应用为";
+             // 
+             // YLutPointsBox
+             // 
+@@ -855,7 +855,7 @@ namespace grapher
+             this.gainSwitchActiveLabelY.Name = "gainSwitchActiveLabelY";
+             this.gainSwitchActiveLabelY.Size = new System.Drawing.Size(29, 13);
+             this.gainSwitchActiveLabelY.TabIndex = 157;
+-            this.gainSwitchActiveLabelY.Text = "Gain";
++            this.gainSwitchActiveLabelY.Text = "增益";
+             // 
+             // gainSwitchActiveLabelX
+             // 
+@@ -864,7 +864,7 @@ namespace grapher
+             this.gainSwitchActiveLabelX.Name = "gainSwitchActiveLabelX";
+             this.gainSwitchActiveLabelX.Size = new System.Drawing.Size(29, 13);
+             this.gainSwitchActiveLabelX.TabIndex = 156;
+-            this.gainSwitchActiveLabelX.Text = "Gain";
++            this.gainSwitchActiveLabelX.Text = "增益";
+             // 
+             // gainSwitchY
+             // 
+@@ -875,7 +875,7 @@ namespace grapher
+             this.gainSwitchY.Name = "gainSwitchY";
+             this.gainSwitchY.Size = new System.Drawing.Size(48, 17);
+             this.gainSwitchY.TabIndex = 141;
+-            this.gainSwitchY.Text = "Gain";
++            this.gainSwitchY.Text = "增益";
+             this.gainSwitchY.UseVisualStyleBackColor = true;
+             // 
+             // gainSwitchX
+@@ -887,7 +887,7 @@ namespace grapher
+             this.gainSwitchX.Name = "gainSwitchX";
+             this.gainSwitchX.Size = new System.Drawing.Size(48, 17);
+             this.gainSwitchX.TabIndex = 41;
+-            this.gainSwitchX.Text = "Gain";
++            this.gainSwitchX.Text = "增益";
+             this.gainSwitchX.UseVisualStyleBackColor = true;
+             // 
+             // LUTTextLabelY
+@@ -897,7 +897,7 @@ namespace grapher
+             this.LUTTextLabelY.Name = "LUTTextLabelY";
+             this.LUTTextLabelY.Size = new System.Drawing.Size(52, 13);
+             this.LUTTextLabelY.TabIndex = 153;
+-            this.LUTTextLabelY.Text = "LUT Text";
++            this.LUTTextLabelY.Text = "查找表文本";
+             // 
+             // LUTTextLabelX
+             // 
+@@ -906,7 +906,7 @@ namespace grapher
+             this.LUTTextLabelX.Name = "LUTTextLabelX";
+             this.LUTTextLabelX.Size = new System.Drawing.Size(52, 13);
+             this.LUTTextLabelX.TabIndex = 152;
+-            this.LUTTextLabelX.Text = "LUT Text";
++            this.LUTTextLabelX.Text = "查找表文本";
+             // 
+             // FakeBox
+             // 
+@@ -996,7 +996,7 @@ namespace grapher
+             this.DirectionalityActiveValueTitle.Name = "DirectionalityActiveValueTitle";
+             this.DirectionalityActiveValueTitle.Size = new System.Drawing.Size(41, 13);
+             this.DirectionalityActiveValueTitle.TabIndex = 13;
+-            this.DirectionalityActiveValueTitle.Text = "Current";
++            this.DirectionalityActiveValueTitle.Text = "当前值";
+             // 
+             // ByComponentCheckBox
+             // 
+@@ -1006,7 +1006,7 @@ namespace grapher
+             this.ByComponentCheckBox.Name = "ByComponentCheckBox";
+             this.ByComponentCheckBox.Size = new System.Drawing.Size(95, 17);
+             this.ByComponentCheckBox.TabIndex = 12;
+-            this.ByComponentCheckBox.Text = "By Component";
++            this.ByComponentCheckBox.Text = "按分量";
+             this.ByComponentCheckBox.UseVisualStyleBackColor = true;
+             // 
+             // WholeCheckBox
+@@ -1017,7 +1017,7 @@ namespace grapher
+             this.WholeCheckBox.Name = "WholeCheckBox";
+             this.WholeCheckBox.Size = new System.Drawing.Size(57, 17);
+             this.WholeCheckBox.TabIndex = 11;
+-            this.WholeCheckBox.Text = "Whole";
++            this.WholeCheckBox.Text = "整体";
+             this.WholeCheckBox.UseVisualStyleBackColor = true;
+             // 
+             // DirectionalityRangeLabel
+@@ -1027,7 +1027,7 @@ namespace grapher
+             this.DirectionalityRangeLabel.Name = "DirectionalityRangeLabel";
+             this.DirectionalityRangeLabel.Size = new System.Drawing.Size(39, 13);
+             this.DirectionalityRangeLabel.TabIndex = 10;
+-            this.DirectionalityRangeLabel.Text = "Range";
++            this.DirectionalityRangeLabel.Text = "范围";
+             // 
+             // DirectionalDomainLabel
+             // 
+@@ -1036,7 +1036,7 @@ namespace grapher
+             this.DirectionalDomainLabel.Name = "DirectionalDomainLabel";
+             this.DirectionalDomainLabel.Size = new System.Drawing.Size(43, 13);
+             this.DirectionalDomainLabel.TabIndex = 9;
+-            this.DirectionalDomainLabel.Text = "Domain";
++            this.DirectionalDomainLabel.Text = "域";
+             // 
+             // LPNormLabel
+             // 
+@@ -1045,7 +1045,7 @@ namespace grapher
+             this.LPNormLabel.Name = "LPNormLabel";
+             this.LPNormLabel.Size = new System.Drawing.Size(47, 13);
+             this.LPNormLabel.TabIndex = 7;
+-            this.LPNormLabel.Text = "Lp Norm";
++            this.LPNormLabel.Text = "Lp 范数";
+             // 
+             // DirectionalityY
+             // 
+@@ -1074,7 +1074,7 @@ namespace grapher
+             this.DirectionalityLabel.Name = "DirectionalityLabel";
+             this.DirectionalityLabel.Size = new System.Drawing.Size(79, 25);
+             this.DirectionalityLabel.TabIndex = 0;
+-            this.DirectionalityLabel.Text = "Directionality";
++            this.DirectionalityLabel.Text = "方向性";
+             // 
+             // toggleButton
+             // 
+@@ -1082,7 +1082,7 @@ namespace grapher
+             this.toggleButton.Name = "toggleButton";
+             this.toggleButton.Size = new System.Drawing.Size(104, 24);
+             this.toggleButton.TabIndex = 950;
+-            this.toggleButton.Text = "toggle";
++            this.toggleButton.Text = "开关";
+             this.toggleButton.UseVisualStyleBackColor = true;
+             // 
+             // scaleLabelY
+@@ -1092,7 +1092,7 @@ namespace grapher
+             this.scaleLabelY.Name = "scaleLabelY";
+             this.scaleLabelY.Size = new System.Drawing.Size(34, 13);
+             this.scaleLabelY.TabIndex = 149;
+-            this.scaleLabelY.Text = "Scale";
++            this.scaleLabelY.Text = "缩放";
+             // 
+             // ScaleActiveYLabel
+             // 
+@@ -1119,7 +1119,7 @@ namespace grapher
+             this.scaleLabelX.Name = "scaleLabelX";
+             this.scaleLabelX.Size = new System.Drawing.Size(34, 13);
+             this.scaleLabelX.TabIndex = 146;
+-            this.scaleLabelX.Text = "Scale";
++            this.scaleLabelX.Text = "缩放";
+             this.scaleLabelX.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // expLabelY
+@@ -1129,7 +1129,7 @@ namespace grapher
+             this.expLabelY.Name = "expLabelY";
+             this.expLabelY.Size = new System.Drawing.Size(52, 13);
+             this.expLabelY.TabIndex = 145;
+-            this.expLabelY.Text = "Exponent";
++            this.expLabelY.Text = "指数";
+             // 
+             // ExpActiveYLabel
+             // 
+@@ -1156,7 +1156,7 @@ namespace grapher
+             this.expLabelX.Name = "expLabelX";
+             this.expLabelX.Size = new System.Drawing.Size(52, 13);
+             this.expLabelX.TabIndex = 142;
+-            this.expLabelX.Text = "Exponent";
++            this.expLabelX.Text = "指数";
+             this.expLabelX.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // ActiveValueTitleY
+@@ -1166,7 +1166,7 @@ namespace grapher
+             this.ActiveValueTitleY.Name = "ActiveValueTitleY";
+             this.ActiveValueTitleY.Size = new System.Drawing.Size(41, 13);
+             this.ActiveValueTitleY.TabIndex = 141;
+-            this.ActiveValueTitleY.Text = "Current";
++            this.ActiveValueTitleY.Text = "当前值";
+             // 
+             // AccelTypeActiveLabelY
+             // 
+@@ -1175,7 +1175,7 @@ namespace grapher
+             this.AccelTypeActiveLabelY.Name = "AccelTypeActiveLabelY";
+             this.AccelTypeActiveLabelY.Size = new System.Drawing.Size(66, 13);
+             this.AccelTypeActiveLabelY.TabIndex = 140;
+-            this.AccelTypeActiveLabelY.Text = "SigmoidGain";
++            this.AccelTypeActiveLabelY.Text = "增益";
+             // 
+             // OptionSetYTitle
+             // 
+@@ -1184,7 +1184,7 @@ namespace grapher
+             this.OptionSetYTitle.Name = "OptionSetYTitle";
+             this.OptionSetYTitle.Size = new System.Drawing.Size(14, 13);
+             this.OptionSetYTitle.TabIndex = 139;
+-            this.OptionSetYTitle.Text = "Y";
++            this.OptionSetYTitle.Text = "Y 轴";
+             // 
+             // OptionSetXTitle
+             // 
+@@ -1193,7 +1193,7 @@ namespace grapher
+             this.OptionSetXTitle.Name = "OptionSetXTitle";
+             this.OptionSetXTitle.Size = new System.Drawing.Size(14, 13);
+             this.OptionSetXTitle.TabIndex = 138;
+-            this.OptionSetXTitle.Text = "X";
++            this.OptionSetXTitle.Text = "X 轴";
+             // 
+             // constantThreeLabelY
+             // 
+@@ -1202,7 +1202,7 @@ namespace grapher
+             this.constantThreeLabelY.Name = "constantThreeLabelY";
+             this.constantThreeLabelY.Size = new System.Drawing.Size(47, 13);
+             this.constantThreeLabelY.TabIndex = 137;
+-            this.constantThreeLabelY.Text = "SyncSpeed";
++            this.constantThreeLabelY.Text = "同步速度";
+             // 
+             // limitLabelY
+             // 
+@@ -1211,7 +1211,7 @@ namespace grapher
+             this.limitLabelY.Name = "limitLabelY";
+             this.limitLabelY.Size = new System.Drawing.Size(28, 13);
+             this.limitLabelY.TabIndex = 136;
+-            this.limitLabelY.Text = "Limit";
++            this.limitLabelY.Text = "限制";
+             // 
+             // inputJumpLabelY
+             // 
+@@ -1220,7 +1220,7 @@ namespace grapher
+             this.inputJumpLabelY.Name = "inputJumpLabelY";
+             this.inputJumpLabelY.Size = new System.Drawing.Size(31, 13);
+             this.inputJumpLabelY.TabIndex = 135;
+-            this.inputJumpLabelY.Text = "Input";
++            this.inputJumpLabelY.Text = "输入";
+             // 
+             // outputJumpLabelY
+             // 
+@@ -1229,7 +1229,7 @@ namespace grapher
+             this.outputJumpLabelY.Name = "outputJumpLabelY";
+             this.outputJumpLabelY.Size = new System.Drawing.Size(39, 13);
+             this.outputJumpLabelY.TabIndex = 135;
+-            this.outputJumpLabelY.Text = "Output";
++            this.outputJumpLabelY.Text = "输出";
+             // 
+             // inputOffsetLabelY
+             // 
+@@ -1238,7 +1238,7 @@ namespace grapher
+             this.inputOffsetLabelY.Name = "inputOffsetLabelY";
+             this.inputOffsetLabelY.Size = new System.Drawing.Size(62, 13);
+             this.inputOffsetLabelY.TabIndex = 135;
+-            this.inputOffsetLabelY.Text = "Input Offset";
++            this.inputOffsetLabelY.Text = "输入偏移";
+             // 
+             // outputOffsetLabelY
+             // 
+@@ -1247,7 +1247,7 @@ namespace grapher
+             this.outputOffsetLabelY.Name = "outputOffsetLabelY";
+             this.outputOffsetLabelY.Size = new System.Drawing.Size(70, 13);
+             this.outputOffsetLabelY.TabIndex = 135;
+-            this.outputOffsetLabelY.Text = "Output Offset";
++            this.outputOffsetLabelY.Text = "输出偏移";
+             // 
+             // inCapLabelYClassic
+             // 
+@@ -1256,7 +1256,7 @@ namespace grapher
+             this.inCapLabelYClassic.Name = "inCapLabelYClassic";
+             this.inCapLabelYClassic.Size = new System.Drawing.Size(56, 13);
+             this.inCapLabelYClassic.TabIndex = 133;
+-            this.inCapLabelYClassic.Text = "Cap: Input";
++            this.inCapLabelYClassic.Text = "限制: 输入";
+             // 
+             // constantOneLabelY
+             // 
+@@ -1265,7 +1265,7 @@ namespace grapher
+             this.constantOneLabelY.Name = "constantOneLabelY";
+             this.constantOneLabelY.Size = new System.Drawing.Size(66, 13);
+             this.constantOneLabelY.TabIndex = 132;
+-            this.constantOneLabelY.Text = "Acceleration";
++            this.constantOneLabelY.Text = "加速度";
+             // 
+             // ByComponentXYLock
+             // 
+@@ -1429,7 +1429,7 @@ namespace grapher
+             this.AccelTypeActiveLabelX.Name = "AccelTypeActiveLabelX";
+             this.AccelTypeActiveLabelX.Size = new System.Drawing.Size(66, 13);
+             this.AccelTypeActiveLabelX.TabIndex = 119;
+-            this.AccelTypeActiveLabelX.Text = "SigmoidGain";
++            this.AccelTypeActiveLabelX.Text = "增益";
+             // 
+             // RotationActiveLabel
+             // 
+@@ -1465,7 +1465,7 @@ namespace grapher
+             this.ActiveValueTitle.Name = "ActiveValueTitle";
+             this.ActiveValueTitle.Size = new System.Drawing.Size(41, 13);
+             this.ActiveValueTitle.TabIndex = 115;
+-            this.ActiveValueTitle.Text = "Current";
++            this.ActiveValueTitle.Text = "当前值";
+             // 
+             // MouseLabel
+             // 
+@@ -1474,7 +1474,7 @@ namespace grapher
+             this.MouseLabel.Name = "MouseLabel";
+             this.MouseLabel.Size = new System.Drawing.Size(80, 13);
+             this.MouseLabel.TabIndex = 114;
+-            this.MouseLabel.Text = "Last (x, y): (x, y)";
++            this.MouseLabel.Text = "上次移动 (x, y): (x, y)";
+             // 
+             // LockXYLabel
+             // 
+@@ -1483,7 +1483,7 @@ namespace grapher
+             this.LockXYLabel.Name = "LockXYLabel";
+             this.LockXYLabel.Size = new System.Drawing.Size(60, 13);
+             this.LockXYLabel.TabIndex = 113;
+-            this.LockXYLabel.Text = "Lock X && Y";
++            this.LockXYLabel.Text = "锁定 X && Y";
+             // 
+             // sensXYLock
+             // 
+@@ -1503,7 +1503,7 @@ namespace grapher
+             this.writeButton.Name = "writeButton";
+             this.writeButton.Size = new System.Drawing.Size(92, 35);
+             this.writeButton.TabIndex = 900;
+-            this.writeButton.Text = "Apply";
++            this.writeButton.Text = "应用";
+             this.writeButton.UseVisualStyleBackColor = true;
+             // 
+             // inputJumpLabelX
+@@ -1513,7 +1513,7 @@ namespace grapher
+             this.inputJumpLabelX.Name = "inputJumpLabelX";
+             this.inputJumpLabelX.Size = new System.Drawing.Size(59, 13);
+             this.inputJumpLabelX.TabIndex = 107;
+-            this.inputJumpLabelX.Text = "Input Jump";
++            this.inputJumpLabelX.Text = "输入跳变";
+             this.inputJumpLabelX.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // outputJumpLabelX
+@@ -1523,7 +1523,7 @@ namespace grapher
+             this.outputJumpLabelX.Name = "outputJumpLabelX";
+             this.outputJumpLabelX.Size = new System.Drawing.Size(67, 13);
+             this.outputJumpLabelX.TabIndex = 107;
+-            this.outputJumpLabelX.Text = "Output Jump";
++            this.outputJumpLabelX.Text = "输出跳变";
+             this.outputJumpLabelX.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // inputOffsetLabelX
+@@ -1533,7 +1533,7 @@ namespace grapher
+             this.inputOffsetLabelX.Name = "inputOffsetLabelX";
+             this.inputOffsetLabelX.Size = new System.Drawing.Size(62, 13);
+             this.inputOffsetLabelX.TabIndex = 107;
+-            this.inputOffsetLabelX.Text = "Input Offset";
++            this.inputOffsetLabelX.Text = "输入偏移";
+             this.inputOffsetLabelX.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // outputOffsetLabelX
+@@ -1543,7 +1543,7 @@ namespace grapher
+             this.outputOffsetLabelX.Name = "outputOffsetLabelX";
+             this.outputOffsetLabelX.Size = new System.Drawing.Size(70, 13);
+             this.outputOffsetLabelX.TabIndex = 107;
+-            this.outputOffsetLabelX.Text = "Output Offset";
++            this.outputOffsetLabelX.Text = "输出偏移";
+             this.outputOffsetLabelX.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // constantThreeLabelX
+@@ -1553,7 +1553,7 @@ namespace grapher
+             this.constantThreeLabelX.Name = "constantThreeLabelX";
+             this.constantThreeLabelX.Size = new System.Drawing.Size(47, 13);
+             this.constantThreeLabelX.TabIndex = 105;
+-            this.constantThreeLabelX.Text = "SyncSpeed";
++            this.constantThreeLabelX.Text = "同步速度";
+             this.constantThreeLabelX.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // limitLabelX
+@@ -1563,7 +1563,7 @@ namespace grapher
+             this.limitLabelX.Name = "limitLabelX";
+             this.limitLabelX.Size = new System.Drawing.Size(28, 13);
+             this.limitLabelX.TabIndex = 101;
+-            this.limitLabelX.Text = "Limit";
++            this.limitLabelX.Text = "限制";
+             this.limitLabelX.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // inCapLabelXClassic
+@@ -1573,7 +1573,7 @@ namespace grapher
+             this.inCapLabelXClassic.Name = "inCapLabelXClassic";
+             this.inCapLabelXClassic.Size = new System.Drawing.Size(56, 13);
+             this.inCapLabelXClassic.TabIndex = 94;
+-            this.inCapLabelXClassic.Text = "Cap: Input";
++            this.inCapLabelXClassic.Text = "限制: 输入";
+             this.inCapLabelXClassic.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // constantOneLabelX
+@@ -1583,7 +1583,7 @@ namespace grapher
+             this.constantOneLabelX.Name = "constantOneLabelX";
+             this.constantOneLabelX.Size = new System.Drawing.Size(66, 13);
+             this.constantOneLabelX.TabIndex = 91;
+-            this.constantOneLabelX.Text = "Acceleration";
++            this.constantOneLabelX.Text = "加速度";
+             this.constantOneLabelX.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+             // 
+             // rotationLabel
+@@ -1593,7 +1593,7 @@ namespace grapher
+             this.rotationLabel.Name = "rotationLabel";
+             this.rotationLabel.Size = new System.Drawing.Size(47, 13);
+             this.rotationLabel.TabIndex = 87;
+-            this.rotationLabel.Text = "Rotation";
++            this.rotationLabel.Text = "旋转";
+             // 
+             // sensitivityLabel
+             // 
+@@ -1602,7 +1602,7 @@ namespace grapher
+             this.sensitivityLabel.Name = "sensitivityLabel";
+             this.sensitivityLabel.Size = new System.Drawing.Size(75, 13);
+             this.sensitivityLabel.TabIndex = 85;
+-            this.sensitivityLabel.Text = "Sens Multiplier";
++            this.sensitivityLabel.Text = "灵敏度倍率";
+             // 
+             // menuStrip1
+             // 
+@@ -1627,7 +1627,7 @@ namespace grapher
+             this.graphsToolStripMenuItem.ImageTransparentColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+             this.graphsToolStripMenuItem.Name = "graphsToolStripMenuItem";
+             this.graphsToolStripMenuItem.Size = new System.Drawing.Size(53, 20);
+-            this.graphsToolStripMenuItem.Text = "Charts";
++            this.graphsToolStripMenuItem.Text = "图表";
+             // 
+             // scaleByDPIToolStripMenuItem
+             // 
+@@ -1637,7 +1637,7 @@ namespace grapher
+             this.ScaleMenuItem});
+             this.scaleByDPIToolStripMenuItem.Name = "scaleByDPIToolStripMenuItem";
+             this.scaleByDPIToolStripMenuItem.Size = new System.Drawing.Size(201, 22);
+-            this.scaleByDPIToolStripMenuItem.Text = "Scale by Mouse Settings";
++            this.scaleByDPIToolStripMenuItem.Text = "按鼠标设置缩放";
+             // 
+             // dPIToolStripMenuItem
+             // 
+@@ -1658,7 +1658,7 @@ namespace grapher
+             this.PollRateTextBox});
+             this.pollRateToolStripMenuItem.Name = "pollRateToolStripMenuItem";
+             this.pollRateToolStripMenuItem.Size = new System.Drawing.Size(169, 22);
+-            this.pollRateToolStripMenuItem.Text = "Poll Rate";
++            this.pollRateToolStripMenuItem.Text = "回报率";
+             // 
+             // PollRateTextBox
+             // 
+@@ -1669,13 +1669,13 @@ namespace grapher
+             // 
+             this.ScaleMenuItem.Name = "ScaleMenuItem";
+             this.ScaleMenuItem.Size = new System.Drawing.Size(169, 22);
+-            this.ScaleMenuItem.Text = "Re-scale by above";
++            this.ScaleMenuItem.Text = "按以上设置重新缩放";
+             // 
+             // showVelocityGainToolStripMenuItem
+             // 
+             this.showVelocityGainToolStripMenuItem.Name = "showVelocityGainToolStripMenuItem";
+             this.showVelocityGainToolStripMenuItem.Size = new System.Drawing.Size(201, 22);
+-            this.showVelocityGainToolStripMenuItem.Text = "Show Velocity && Gain";
++            this.showVelocityGainToolStripMenuItem.Text = "显示速度和增益";
+             // 
+             // showLastMouseMoveToolStripMenuItem
+             // 
+@@ -1684,7 +1684,7 @@ namespace grapher
+             this.showLastMouseMoveToolStripMenuItem.CheckState = System.Windows.Forms.CheckState.Checked;
+             this.showLastMouseMoveToolStripMenuItem.Name = "showLastMouseMoveToolStripMenuItem";
+             this.showLastMouseMoveToolStripMenuItem.Size = new System.Drawing.Size(201, 22);
+-            this.showLastMouseMoveToolStripMenuItem.Text = "Show Last Mouse Move";
++            this.showLastMouseMoveToolStripMenuItem.Text = "显示上次鼠标移动";
+             // 
+             // advancedToolStripMenuItem
+             // 
+@@ -1693,7 +1693,7 @@ namespace grapher
+             this.DeviceMenuItem});
+             this.advancedToolStripMenuItem.Name = "advancedToolStripMenuItem";
+             this.advancedToolStripMenuItem.Size = new System.Drawing.Size(72, 20);
+-            this.advancedToolStripMenuItem.Text = "Advanced";
++            this.advancedToolStripMenuItem.Text = "高级";
+             // 
+             // AutoWriteMenuItem
+             // 
+@@ -1702,13 +1702,13 @@ namespace grapher
+             this.AutoWriteMenuItem.CheckState = System.Windows.Forms.CheckState.Checked;
+             this.AutoWriteMenuItem.Name = "AutoWriteMenuItem";
+             this.AutoWriteMenuItem.Size = new System.Drawing.Size(257, 22);
+-            this.AutoWriteMenuItem.Text = "Apply Settings.json On GUI Startup";
++            this.AutoWriteMenuItem.Text = "界面启动时应用 Settings.json";
+             // 
+             // DeviceMenuItem
+             // 
+             this.DeviceMenuItem.Name = "DeviceMenuItem";
+             this.DeviceMenuItem.Size = new System.Drawing.Size(257, 22);
+-            this.DeviceMenuItem.Text = "Device Menu";
++            this.DeviceMenuItem.Text = "设备菜单";
+             // 
+             // chartsPanel
+             // 
+@@ -1725,8 +1725,8 @@ namespace grapher
+             this.GainChartY.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+             | System.Windows.Forms.AnchorStyles.Left) 
+             | System.Windows.Forms.AnchorStyles.Right)));
+-            chartArea2.AxisX.Title = "Input Speed (counts/ms)";
+-            chartArea2.AxisY.Title = "Slope of Velocity Chart";
++            chartArea2.AxisX.Title = "输入速度（计数/毫秒）";
++            chartArea2.AxisY.Title = "速度图表斜率";
+             chartArea2.Name = "ChartArea1";
+             this.GainChartY.ChartAreas.Add(chartArea2);
+             legend2.Name = "Legend1";
+@@ -1736,17 +1736,17 @@ namespace grapher
+             series5.ChartArea = "ChartArea1";
+             series5.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series5.Legend = "Legend1";
+-            series5.Name = "Velocity Gain";
++            series5.Name = "速度增益";
+             series6.ChartArea = "ChartArea1";
+             series6.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point;
+             series6.Color = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+             series6.Legend = "Legend1";
+-            series6.Name = "Last Mouse Move";
++            series6.Name = "上次鼠标移动";
+             series7.ChartArea = "ChartArea1";
+             series7.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series7.IsVisibleInLegend = false;
+             series7.Legend = "Legend1";
+-            series7.Name = "Placeholder";
++            series7.Name = "占位";
+             this.GainChartY.Series.Add(series5);
+             this.GainChartY.Series.Add(series6);
+             this.GainChartY.Series.Add(series7);
+@@ -1757,7 +1757,7 @@ namespace grapher
+             title2.DockedToChartArea = "ChartArea1";
+             title2.IsDockedInsideChartArea = false;
+             title2.Name = "Title";
+-            title2.Text = "Gain";
++            title2.Text = "增益";
+             this.GainChartY.Titles.Add(title2);
+             // 
+             // VelocityChartY
+@@ -1765,8 +1765,8 @@ namespace grapher
+             this.VelocityChartY.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+             | System.Windows.Forms.AnchorStyles.Left) 
+             | System.Windows.Forms.AnchorStyles.Right)));
+-            chartArea5.AxisX.Title = "Input Speed (count/ms)";
+-            chartArea5.AxisY.Title = "Output Speed (counts/ms)";
++            chartArea5.AxisX.Title = "输入速度（计数/毫秒）";
++            chartArea5.AxisY.Title = "输出速度（计数/毫秒）";
+             chartArea5.Name = "ChartArea1";
+             this.VelocityChartY.ChartAreas.Add(chartArea5);
+             legend5.Name = "Legend1";
+@@ -1776,17 +1776,17 @@ namespace grapher
+             series16.ChartArea = "ChartArea1";
+             series16.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series16.Legend = "Legend1";
+-            series16.Name = "Output Velocity";
++            series16.Name = "输出速度";
+             series17.ChartArea = "ChartArea1";
+             series17.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point;
+             series17.Color = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+             series17.Legend = "Legend1";
+-            series17.Name = "Last Mouse Move";
++            series17.Name = "上次鼠标移动";
+             series18.ChartArea = "ChartArea1";
+             series18.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series18.IsVisibleInLegend = false;
+             series18.Legend = "Legend1";
+-            series18.Name = "Placeholder";
++            series18.Name = "占位";
+             this.VelocityChartY.Series.Add(series16);
+             this.VelocityChartY.Series.Add(series17);
+             this.VelocityChartY.Series.Add(series18);
+@@ -1797,7 +1797,7 @@ namespace grapher
+             title5.DockedToChartArea = "ChartArea1";
+             title5.IsDockedInsideChartArea = false;
+             title5.Name = "Title";
+-            title5.Text = "Velocity";
++            title5.Text = "速度";
+             this.VelocityChartY.Titles.Add(title5);
+             // 
+             // AccelerationChartY
+@@ -1805,8 +1805,8 @@ namespace grapher
+             this.AccelerationChartY.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+             | System.Windows.Forms.AnchorStyles.Left) 
+             | System.Windows.Forms.AnchorStyles.Right)));
+-            chartArea6.AxisX.Title = "Input Speed (counts/ms)";
+-            chartArea6.AxisY.Title = "Ratio of Output to Input)";
++            chartArea6.AxisX.Title = "输入速度（计数/毫秒）";
++            chartArea6.AxisY.Title = "输出与输入比值";
+             chartArea6.Name = "ChartArea1";
+             this.AccelerationChartY.ChartAreas.Add(chartArea6);
+             legend6.Name = "Legend1";
+@@ -1816,17 +1816,17 @@ namespace grapher
+             series19.ChartArea = "ChartArea1";
+             series19.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series19.Legend = "Legend1";
+-            series19.Name = "Accelerated Sensitivity";
++            series19.Name = "加速后灵敏度";
+             series20.ChartArea = "ChartArea1";
+             series20.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point;
+             series20.Color = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+             series20.Legend = "Legend1";
+-            series20.Name = "Last Mouse Move";
++            series20.Name = "上次鼠标移动";
+             series21.ChartArea = "ChartArea1";
+             series21.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series21.IsVisibleInLegend = false;
+             series21.Legend = "Legend1";
+-            series21.Name = "Placeholder";
++            series21.Name = "占位";
+             this.AccelerationChartY.Series.Add(series19);
+             this.AccelerationChartY.Series.Add(series20);
+             this.AccelerationChartY.Series.Add(series21);
+@@ -1837,7 +1837,7 @@ namespace grapher
+             title6.DockedToChartArea = "ChartArea1";
+             title6.IsDockedInsideChartArea = false;
+             title6.Name = "Title";
+-            title6.Text = "Sensitivity";
++            title6.Text = "灵敏度";
+             this.AccelerationChartY.Titles.Add(title6);
+             // 
+             // GainChart
+@@ -1845,8 +1845,8 @@ namespace grapher
+             this.GainChart.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+             | System.Windows.Forms.AnchorStyles.Left) 
+             | System.Windows.Forms.AnchorStyles.Right)));
+-            chartArea4.AxisX.Title = "Input Speed (counts/ms)";
+-            chartArea4.AxisY.Title = "Slope of Velocity Chart";
++            chartArea4.AxisX.Title = "输入速度（计数/毫秒）";
++            chartArea4.AxisY.Title = "速度图表斜率";
+             chartArea4.Name = "ChartArea1";
+             this.GainChart.ChartAreas.Add(chartArea4);
+             legend4.Name = "Legend1";
+@@ -1856,21 +1856,21 @@ namespace grapher
+             series12.ChartArea = "ChartArea1";
+             series12.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series12.Legend = "Legend1";
+-            series12.Name = "Velocity Gain";
++            series12.Name = "速度增益";
+             series13.ChartArea = "ChartArea1";
+             series13.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point;
+             series13.Color = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+             series13.Legend = "Legend1";
+-            series13.Name = "Last Mouse Move";
++            series13.Name = "上次鼠标移动";
+             series14.ChartArea = "ChartArea1";
+             series14.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series14.Legend = "Legend1";
+-            series14.Name = "Y: Velocity Gain";
++            series14.Name = "Y 轴：速度增益";
+             series15.ChartArea = "ChartArea1";
+             series15.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point;
+             series15.IsVisibleInLegend = false;
+             series15.Legend = "Legend1";
+-            series15.Name = "Y: Last Mouse Move";
++            series15.Name = "Y 轴：上次鼠标移动";
+             this.GainChart.Series.Add(series12);
+             this.GainChart.Series.Add(series13);
+             this.GainChart.Series.Add(series14);
+@@ -1882,7 +1882,7 @@ namespace grapher
+             title4.DockedToChartArea = "ChartArea1";
+             title4.IsDockedInsideChartArea = false;
+             title4.Name = "Title";
+-            title4.Text = "Gain";
++            title4.Text = "增益";
+             this.GainChart.Titles.Add(title4);
+             // 
+             // VelocityChart
+@@ -1890,8 +1890,8 @@ namespace grapher
+             this.VelocityChart.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+             | System.Windows.Forms.AnchorStyles.Left) 
+             | System.Windows.Forms.AnchorStyles.Right)));
+-            chartArea3.AxisX.Title = "Input Speed (count/ms)";
+-            chartArea3.AxisY.Title = "Output Speed (counts/ms)";
++            chartArea3.AxisX.Title = "输入速度（计数/毫秒）";
++            chartArea3.AxisY.Title = "输出速度（计数/毫秒）";
+             chartArea3.Name = "ChartArea1";
+             this.VelocityChart.ChartAreas.Add(chartArea3);
+             legend3.Name = "Legend1";
+@@ -1901,21 +1901,21 @@ namespace grapher
+             series8.ChartArea = "ChartArea1";
+             series8.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series8.Legend = "Legend1";
+-            series8.Name = "Output Velocity";
++            series8.Name = "输出速度";
+             series9.ChartArea = "ChartArea1";
+             series9.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point;
+             series9.Color = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+             series9.Legend = "Legend1";
+-            series9.Name = "Last Mouse Move";
++            series9.Name = "上次鼠标移动";
+             series10.ChartArea = "ChartArea1";
+             series10.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series10.Legend = "Legend1";
+-            series10.Name = "Y: Output Velocity";
++            series10.Name = "Y 轴：输出速度";
+             series11.ChartArea = "ChartArea1";
+             series11.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point;
+             series11.IsVisibleInLegend = false;
+             series11.Legend = "Legend1";
+-            series11.Name = "Y: Last Mouse Move";
++            series11.Name = "Y 轴：上次鼠标移动";
+             this.VelocityChart.Series.Add(series8);
+             this.VelocityChart.Series.Add(series9);
+             this.VelocityChart.Series.Add(series10);
+@@ -1927,7 +1927,7 @@ namespace grapher
+             title3.DockedToChartArea = "ChartArea1";
+             title3.IsDockedInsideChartArea = false;
+             title3.Name = "Title";
+-            title3.Text = "Velocity";
++            title3.Text = "速度";
+             this.VelocityChart.Titles.Add(title3);
+             // 
+             // AccelerationChart
+@@ -1935,8 +1935,8 @@ namespace grapher
+             this.AccelerationChart.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+             | System.Windows.Forms.AnchorStyles.Left) 
+             | System.Windows.Forms.AnchorStyles.Right)));
+-            chartArea1.AxisX.Title = "Input Speed (counts/ms)";
+-            chartArea1.AxisY.Title = "Ratio of Output to Input";
++            chartArea1.AxisX.Title = "输入速度（计数/毫秒）";
++            chartArea1.AxisY.Title = "输出与输入比值";
+             chartArea1.Name = "ChartArea1";
+             this.AccelerationChart.ChartAreas.Add(chartArea1);
+             legend1.Name = "Legend1";
+@@ -1946,21 +1946,21 @@ namespace grapher
+             series1.ChartArea = "ChartArea1";
+             series1.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series1.Legend = "Legend1";
+-            series1.Name = "Accelerated Sensitivity";
++            series1.Name = "加速后灵敏度";
+             series2.ChartArea = "ChartArea1";
+             series2.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point;
+             series2.Color = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+             series2.Legend = "Legend1";
+-            series2.Name = "Last Mouse Move";
++            series2.Name = "上次鼠标移动";
+             series3.ChartArea = "ChartArea1";
+             series3.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+             series3.Legend = "Legend1";
+-            series3.Name = "Y: Accelerated Sensitivity";
++            series3.Name = "Y 轴：加速后灵敏度";
+             series4.ChartArea = "ChartArea1";
+             series4.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point;
+             series4.IsVisibleInLegend = false;
+             series4.Legend = "Legend1";
+-            series4.Name = "Y - Last Mouse Move";
++            series4.Name = "Y 轴：上次鼠标移动";
+             this.AccelerationChart.Series.Add(series1);
+             this.AccelerationChart.Series.Add(series2);
+             this.AccelerationChart.Series.Add(series3);
+@@ -1968,11 +1968,11 @@ namespace grapher
+             this.AccelerationChart.Size = new System.Drawing.Size(694, 312);
+             this.AccelerationChart.TabIndex = 34;
+             this.AccelerationChart.TabStop = false;
+-            this.AccelerationChart.Text = "Sensitivity";
++            this.AccelerationChart.Text = "灵敏度";
+             title1.DockedToChartArea = "ChartArea1";
+             title1.IsDockedInsideChartArea = false;
+             title1.Name = "Title";
+-            title1.Text = "Sensitivity";
++            title1.Text = "灵敏度";
+             this.AccelerationChart.Titles.Add(title1);
+             // 
+             // chartContainer
+@@ -2214,7 +2214,7 @@ namespace grapher
+             this.accelTypeDropY.Name = "accelTypeDropY";
+             this.accelTypeDropY.Size = new System.Drawing.Size(76, 21);
+             this.accelTypeDropY.TabIndex = 140;
+-            this.accelTypeDropY.Text = "Accel Type";
++            this.accelTypeDropY.Text = "加速类型";
+             // 
+             // syncSpeedBoxY
+             // 
+@@ -2356,7 +2356,7 @@ namespace grapher
+             this.accelTypeDropX.Name = "accelTypeDropX";
+             this.accelTypeDropX.Size = new System.Drawing.Size(76, 21);
+             this.accelTypeDropX.TabIndex = 40;
+-            this.accelTypeDropX.Text = "Accel Type";
++            this.accelTypeDropX.Text = "加速类型";
+             // 
+             // RawAcceleration
+             // 
+@@ -2367,7 +2367,7 @@ namespace grapher
+             this.Controls.Add(this.optionsPanel);
+             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+             this.Name = "RawAcceleration";
+-            this.Text = "Raw Accel";
++            this.Text = "Raw Accel（鼠标加速）";
+             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.RawAcceleration_FormClosing);
+             this.Shown += new System.EventHandler(this.RawAcceleration_Shown);
+             this.optionsPanel.ResumeLayout(false);
+diff --git a/grapher/Form1.cs b/grapher/Form1.cs
+index 44b8acd..8fb7a50 100644
+--- a/grapher/Form1.cs
++++ b/grapher/Form1.cs
+@@ -24,10 +24,10 @@ namespace grapher
+ 
+             Version driverVersion = VersionHelper.ValidOrThrow();
+ 
+-            ToolStripMenuItem HelpMenuItem = new ToolStripMenuItem("&Help");
++            ToolStripMenuItem HelpMenuItem = new ToolStripMenuItem("帮助(&H)");
+ 
+             HelpMenuItem.DropDownItems.AddRange(new ToolStripItem[] {
+-                    new ToolStripMenuItem("&About", null, (s, e) => {
++                    new ToolStripMenuItem("关于(&A)", null, (s, e) => {
+                         using (var form = new AboutBox(driverVersion))
+                         {
+                             Theme.Apply(form);
+@@ -38,7 +38,7 @@ namespace grapher
+             });
+             
+             var schemes = ColorSchemeManager.LoadSchemes().ToList();
+-            var themeMenuItem = new ToolStripMenuItem("&Themes");
++            var themeMenuItem = new ToolStripMenuItem("主题(&T)");
+ 
+             themeMenuItem.DropDownItemClicked += (s, e) =>
+             {
+@@ -46,7 +46,7 @@ namespace grapher
+ 
+                 foreach (ToolStripMenuItem item in themeMenuItem.DropDownItems)
+                 {
+-                    item.Checked = e.ClickedItem.Text == item.Text;
++                    item.Checked = e.ClickedItem.Name == item.Name;
+                 }
+             };
+ 
+@@ -56,7 +56,11 @@ namespace grapher
+             
+             foreach (var colorScheme in schemes)
+             {
+-                var menuItem = new ToolStripMenuItem(colorScheme.Name);
++                var menuItem = new ToolStripMenuItem(ColorSchemeManager.GetDisplayName(colorScheme))
++                {
++                    // Keep the persisted theme identifier independent from its translated label.
++                    Name = colorScheme.Name
++                };
+ 
+                 menuItem.Checked = settings?.CurrentColorScheme == colorScheme.Name;
+                 themeMenuItem.DropDownItems.Add(menuItem);
+@@ -321,7 +325,7 @@ namespace grapher
+ 
+             if (string.IsNullOrEmpty(startupFolder))
+             {
+-                throw new Exception("Startup folder does not exist");
++                throw new Exception("启动文件夹不存在");
+             }
+ 
+             //Windows Script Host Shell Object
+diff --git a/grapher/Layouts/ClassicLayout.cs b/grapher/Layouts/ClassicLayout.cs
+index 40881bb..909c827 100644
+--- a/grapher/Layouts/ClassicLayout.cs
++++ b/grapher/Layouts/ClassicLayout.cs
+@@ -7,7 +7,7 @@ namespace grapher.Layouts
+         public ClassicLayout()
+             : base()
+         {
+-            Name = "Classic";
++            Name = "经典";
+             Mode = AccelMode.classic;
+ 
+             GainSwitchOptionLayout = new OptionLayout(true, Gain);
+diff --git a/grapher/Layouts/DefaultLayout.cs b/grapher/Layouts/DefaultLayout.cs
+index f0c7daf..d6bdc32 100644
+--- a/grapher/Layouts/DefaultLayout.cs
++++ b/grapher/Layouts/DefaultLayout.cs
+@@ -7,7 +7,7 @@ namespace grapher.Layouts
+         public DefaultLayout()
+             : base()
+         {
+-            Name = "Default";
++            Name = "默认";
+             Mode = AccelMode.noaccel;
+             LogarithmicCharts = false;
+ 
+diff --git a/grapher/Layouts/JumpLayout.cs b/grapher/Layouts/JumpLayout.cs
+index 450a558..34a6e3f 100644
+--- a/grapher/Layouts/JumpLayout.cs
++++ b/grapher/Layouts/JumpLayout.cs
+@@ -7,7 +7,7 @@ namespace grapher.Layouts
+         public JumpLayout()
+             : base()
+         {
+-            Name = "Jump";
++            Name = "跳变";
+             Mode = AccelMode.jump;
+             LogarithmicCharts = false;
+ 
+diff --git a/grapher/Layouts/LUTLayout.cs b/grapher/Layouts/LUTLayout.cs
+index 54da50b..6d75031 100644
+--- a/grapher/Layouts/LUTLayout.cs
++++ b/grapher/Layouts/LUTLayout.cs
+@@ -16,7 +16,7 @@ namespace grapher.Layouts
+         public LUTLayout()
+             : base()
+         {
+-            Name = "LookUpTable";
++            Name = "查找表";
+             Mode = AccelMode.lut;
+ 
+             GainSwitchOptionLayout = new OptionLayout(false, string.Empty);
+diff --git a/grapher/Layouts/LayoutBase.cs b/grapher/Layouts/LayoutBase.cs
+index e0994a3..eeb24e5 100644
+--- a/grapher/Layouts/LayoutBase.cs
++++ b/grapher/Layouts/LayoutBase.cs
+@@ -4,23 +4,23 @@ namespace grapher.Layouts
+ {
+     public abstract class LayoutBase
+     {
+-        public const string Acceleration = "Acceleration";
+-        public const string Gamma = "Gamma";
+-        public const string DecayRate = "Decay Rate";
+-        public const string Scale = "Scale";
+-        public const string Exponent = "Exponent";
+-        public const string OutputOffset = "Output Offset";
+-        public const string PowerClassic = "Power";
+-        public const string Limit = "Limit";
+-        public const string SyncSpeed = "SyncSpeed";
+-        public const string Motivity = "Motivity";
+-        public const string InputOffset = "Input Offset";
+-        public const string CapType = "Cap Type";
+-        public const string Weight = "Weight";
+-        public const string Smooth = "Smooth";
+-        public const string Gain = "Gain";
+-        public const string Input = "Input";
+-        public const string Output = "Output";
++        public const string Acceleration = "加速度";
++        public const string Gamma = "伽马";
++        public const string DecayRate = "衰减率";
++        public const string Scale = "缩放";
++        public const string Exponent = "指数";
++        public const string OutputOffset = "输出偏移";
++        public const string PowerClassic = "幂";
++        public const string Limit = "限制";
++        public const string SyncSpeed = "同步速度";
++        public const string Motivity = "动力值";
++        public const string InputOffset = "输入偏移";
++        public const string CapType = "限制类型";
++        public const string Weight = "权重";
++        public const string Smooth = "平滑";
++        public const string Gain = "增益";
++        public const string Input = "输入";
++        public const string Output = "输出";
+ 
+         public LayoutBase()
+         {
+diff --git a/grapher/Layouts/LinearLayout.cs b/grapher/Layouts/LinearLayout.cs
+index 858de03..5f674ce 100644
+--- a/grapher/Layouts/LinearLayout.cs
++++ b/grapher/Layouts/LinearLayout.cs
+@@ -4,7 +4,7 @@ namespace grapher.Layouts
+ {
+     public class LinearLayout : LayoutBase
+     {
+-        public const string LinearName = "Linear";
++        public const string LinearName = "线性";
+ 
+         public LinearLayout()
+             : base()
+diff --git a/grapher/Layouts/NaturalLayout.cs b/grapher/Layouts/NaturalLayout.cs
+index 4d831e3..f92584c 100644
+--- a/grapher/Layouts/NaturalLayout.cs
++++ b/grapher/Layouts/NaturalLayout.cs
+@@ -7,7 +7,7 @@ namespace grapher.Layouts
+         public NaturalLayout()
+             : base()
+         {
+-            Name = "Natural";
++            Name = "自然";
+             Mode = AccelMode.natural;
+             LogarithmicCharts = false;
+ 
+diff --git a/grapher/Layouts/OffLayout.cs b/grapher/Layouts/OffLayout.cs
+index 0d4cc4e..63958fc 100644
+--- a/grapher/Layouts/OffLayout.cs
++++ b/grapher/Layouts/OffLayout.cs
+@@ -7,7 +7,7 @@ namespace grapher.Layouts
+         public OffLayout()
+             : base()
+         {
+-            Name = "Off";
++            Name = "关闭";
+             Mode = AccelMode.noaccel;
+             LogarithmicCharts = false;
+ 
+diff --git a/grapher/Layouts/PowerLayout.cs b/grapher/Layouts/PowerLayout.cs
+index b7d16ea..4d71448 100644
+--- a/grapher/Layouts/PowerLayout.cs
++++ b/grapher/Layouts/PowerLayout.cs
+@@ -5,7 +5,7 @@
+         public PowerLayout()
+             : base()
+         {
+-            Name = "Power";
++            Name = "幂";
+             Mode = AccelMode.power;
+             LogarithmicCharts = false;
+ 
+diff --git a/grapher/Layouts/SynchronousLayout.cs b/grapher/Layouts/SynchronousLayout.cs
+index 7f0b480..c196c1b 100644
+--- a/grapher/Layouts/SynchronousLayout.cs
++++ b/grapher/Layouts/SynchronousLayout.cs
+@@ -12,7 +12,7 @@ namespace grapher.Layouts
+          public SynchronousLayout()
+             : base()
+         {
+-            Name = "Synchronous";
++            Name = "同步";
+             Mode = AccelMode.synchronous;
+             LogarithmicCharts = true;
+ 
+diff --git a/grapher/Layouts/UnsupportedLayout.cs b/grapher/Layouts/UnsupportedLayout.cs
+index 6b738e6..1ce1f48 100644
+--- a/grapher/Layouts/UnsupportedLayout.cs
++++ b/grapher/Layouts/UnsupportedLayout.cs
+@@ -8,12 +8,12 @@ namespace grapher.Layouts
+ {
+     public class UnsupportedLayout : LayoutBase
+     {
+-        public const string LUTLayoutText = "This mode is unsupported by this program. See the guide for details.";
++        public const string LUTLayoutText = "此程序不支持该模式。详情请参阅指南。";
+ 
+         public UnsupportedLayout()
+             : base()
+         {
+-            Name = "Unsupported";
++            Name = "不支持";
+             Mode = AccelMode.noaccel + 1;
+ 
+             GainSwitchOptionLayout = new OptionLayout(false, string.Empty);
+@@ -35,4 +35,4 @@ namespace grapher.Layouts
+             OutputJumpLayout = new OptionLayout(false, string.Empty);
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/grapher/MessageDialog.Designer.cs b/grapher/MessageDialog.Designer.cs
+index f7fa8d6..6e3377e 100644
+--- a/grapher/MessageDialog.Designer.cs
++++ b/grapher/MessageDialog.Designer.cs
+@@ -60,7 +60,7 @@ namespace grapher
+             this.okButton.Name = "okButton";
+             this.okButton.Size = new System.Drawing.Size(75, 23);
+             this.okButton.TabIndex = 4;
+-            this.okButton.Text = "&OK";
++            this.okButton.Text = "确定(&O)";
+             this.okButton.UseVisualStyleBackColor = true;
+             // 
+             // messageLabel
+@@ -95,4 +95,4 @@ namespace grapher
+         private System.Windows.Forms.Button okButton;
+         private System.Windows.Forms.Label messageLabel;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/grapher/Models/AccelGUI.cs b/grapher/Models/AccelGUI.cs
+index 326f2ef..d7122ae 100644
+--- a/grapher/Models/AccelGUI.cs
++++ b/grapher/Models/AccelGUI.cs
+@@ -161,7 +161,7 @@ namespace grapher
+                 error_message = e.Message;
+             }
+ 
+-            using (var form = new MessageDialog(error_message, "bad input"))
++            using (var form = new MessageDialog(error_message, "输入错误"))
+             {
+                 form.ShowDialog();
+             }
+diff --git a/grapher/Models/AccelGUIFactory.cs b/grapher/Models/AccelGUIFactory.cs
+index 374822f..fb7ed6a 100644
+--- a/grapher/Models/AccelGUIFactory.cs
++++ b/grapher/Models/AccelGUIFactory.cs
+@@ -235,7 +235,7 @@ namespace grapher.Models
+                 sensitivityLabel,
+                 0,
+                 new ActiveValueLabel(sensitivityActiveLabel, activeValueTitleX),
+-                "Sens Multiplier");
++                "灵敏度倍率");
+ 
+             var yxRatio = new LockableOption(
+                 new Option(
+@@ -245,7 +245,7 @@ namespace grapher.Models
+                     yxRatioLabel,
+                     0,
+                     new ActiveValueLabel(yxRatioActiveLabel, activeValueTitleX),
+-                    "Y/X Ratio"),
++                    "Y/X 比例"),
+                 sensXYLock,
+                 1);
+ 
+@@ -256,7 +256,7 @@ namespace grapher.Models
+                 rotationLabel,
+                 0,
+                 new ActiveValueLabel(rotationActiveLabel, activeValueTitleX),
+-                "Rotation");
++                "旋转");
+ 
+             var optionSetYLeft = activeValueTitleX.Left + activeValueTitleX.Width;
+ 
+@@ -269,7 +269,7 @@ namespace grapher.Models
+                 inputJumpLabelX,
+                 0,
+                 new ActiveValueLabel(inputJumpActiveLabelX, activeValueTitleX),
+-                "Jump");
++                "跳变");
+ 
+             var inputJumpY = new Option(
+                 inputJumpBoxY,
+@@ -278,7 +278,7 @@ namespace grapher.Models
+                 inputJumpLabelY,
+                 optionSetYLeft,
+                 new ActiveValueLabel(inputJumpActiveLabelY, activeValueTitleY),
+-                "Jump");
++                "跳变");
+ 
+             var outputJumpX = new Option(
+                 outputJumpBoxX,
+@@ -287,7 +287,7 @@ namespace grapher.Models
+                 outputJumpLabelX,
+                 0,
+                 new ActiveValueLabel(outputJumpActiveLabelX, activeValueTitleX),
+-                "Jump");
++                "跳变");
+ 
+             var outputJumpY = new Option(
+                 outputJumpBoxY,
+@@ -296,7 +296,7 @@ namespace grapher.Models
+                 outputJumpLabelY,
+                 optionSetYLeft,
+                 new ActiveValueLabel(outputJumpActiveLabelY, activeValueTitleY),
+-                "Jump");
++                "跳变");
+ 
+             var inputOffsetX = new Option(
+                 inputOffsetBoxX,
+@@ -305,7 +305,7 @@ namespace grapher.Models
+                 inputOffsetLabelX,
+                 0,
+                 new ActiveValueLabel(inputOffsetActiveLabelX, activeValueTitleX),
+-                "Offset");
++                "偏移");
+ 
+             var inputOffsetY = new Option(
+                 inputOffsetBoxY,
+@@ -314,7 +314,7 @@ namespace grapher.Models
+                 inputOffsetLabelY,
+                 optionSetYLeft,
+                 new ActiveValueLabel(inputOffsetActiveLabelY, activeValueTitleY),
+-                "Offset");
++                "偏移");
+ 
+             var outputOffsetX = new Option(
+                 outputOffsetBoxX,
+@@ -323,7 +323,7 @@ namespace grapher.Models
+                 outputOffsetLabelX,
+                 0,
+                 new ActiveValueLabel(outputOffsetActiveLabelX, activeValueTitleX),
+-                "Offset");
++                "偏移");
+ 
+             var outputOffsetY = new Option(
+                 outputOffsetBoxY,
+@@ -332,7 +332,7 @@ namespace grapher.Models
+                 outputOffsetLabelY,
+                 optionSetYLeft,
+                 new ActiveValueLabel(outputOffsetActiveLabelY, activeValueTitleY),
+-                "Offset");
++                "偏移");
+ 
+             var accelerationX = new Option(
+                 new Field(accelerationBoxX, form, 0),
+@@ -449,7 +449,7 @@ namespace grapher.Models
+                 inCapLabelXClassic,
+                 0,
+                 new ActiveValueLabel(inCapActiveXLabelClassic, activeValueTitleX),
+-                "Cap: Input");
++                "限制: 输入");
+ 
+             var inCapYClassic = new Option(
+                 inCapBoxYClassic,
+@@ -458,7 +458,7 @@ namespace grapher.Models
+                 inCapLabelYClassic,
+                 optionSetYLeft,
+                 new ActiveValueLabel(inCapActiveYLabelClassic, activeValueTitleY),
+-                "Cap");
++                "限制");
+ 
+             var outCapXClassic = new Option(
+                 outCapBoxXClassic,
+@@ -467,7 +467,7 @@ namespace grapher.Models
+                 outCapLabelXClassic,
+                 0,
+                 new ActiveValueLabel(outCapActiveXLabelClassic, activeValueTitleX),
+-                "Cap: Input");
++                "限制: 输出");
+ 
+             var outCapYClassic = new Option(
+                 outCapBoxYClassic,
+@@ -476,7 +476,7 @@ namespace grapher.Models
+                 outCapLabelYClassic,
+                 optionSetYLeft,
+                 new ActiveValueLabel(outCapActiveYLabelClassic, activeValueTitleY),
+-                "Cap");
++                "限制");
+ 
+             var capTypeXClassic = new CapTypeOptions(
+                 capTypeLabelXClassic,
+@@ -509,7 +509,7 @@ namespace grapher.Models
+                 inCapLabelXPower,
+                 0,
+                 new ActiveValueLabel(inCapActiveXLabelPower, activeValueTitleX),
+-                "Cap: Input");
++                "限制: 输入");
+ 
+             var inCapYPower = new Option(
+                 inCapBoxYPower,
+@@ -518,7 +518,7 @@ namespace grapher.Models
+                 inCapLabelYPower,
+                 optionSetYLeft,
+                 new ActiveValueLabel(inCapActiveYLabelPower, activeValueTitleY),
+-                "Cap");
++                "限制");
+ 
+             var outCapXPower = new Option(
+                 outCapBoxXPower,
+@@ -527,7 +527,7 @@ namespace grapher.Models
+                 outCapLabelXPower,
+                 0,
+                 new ActiveValueLabel(outCapActiveXLabelPower, activeValueTitleX),
+-                "Cap: Input");
++                "限制: 输出");
+ 
+             var outCapYPower = new Option(
+                 outCapBoxYPower,
+@@ -536,7 +536,7 @@ namespace grapher.Models
+                 outCapLabelYPower,
+                 optionSetYLeft,
+                 new ActiveValueLabel(outCapActiveYLabelPower, activeValueTitleY),
+-                "Cap");
++                "限制");
+ 
+             var capTypeXPower = new CapTypeOptions(
+                 capTypeLabelXPower,
+diff --git a/grapher/Models/Options/ApplyOptions.cs b/grapher/Models/Options/ApplyOptions.cs
+index 04c978e..98321a2 100644
+--- a/grapher/Models/Options/ApplyOptions.cs
++++ b/grapher/Models/Options/ApplyOptions.cs
+@@ -171,8 +171,8 @@ namespace grapher.Models.Options
+ 
+         public void ShowByComponentAsTwoSets()
+         {
+-            OptionSetX.SetTitleMode("X");
+-            OptionSetY.SetTitleMode("Y");
++            OptionSetX.SetTitleMode("X 轴");
++            OptionSetY.SetTitleMode("Y 轴");
+             OptionSetY.Show();
+         }
+ 
+diff --git a/grapher/Models/Options/Cap/CapOptions.cs b/grapher/Models/Options/Cap/CapOptions.cs
+index 68326e5..c9f5dfe 100644
+--- a/grapher/Models/Options/Cap/CapOptions.cs
++++ b/grapher/Models/Options/Cap/CapOptions.cs
+@@ -8,8 +8,8 @@ namespace grapher.Models.Options.Cap
+     {
+         #region Constants
+ 
+-        public const string InCapLabel = "Cap: Input";
+-        public const string OutCapLabel = "Cap: Output";
++        public const string InCapLabel = "限制: 输入";
++        public const string OutCapLabel = "限制: 输出";
+ 
+         #endregion Constants
+ 
+diff --git a/grapher/Models/Options/Cap/CapTypeOptions.cs b/grapher/Models/Options/Cap/CapTypeOptions.cs
+index b6972fa..ac762e7 100644
+--- a/grapher/Models/Options/Cap/CapTypeOptions.cs
++++ b/grapher/Models/Options/Cap/CapTypeOptions.cs
+@@ -28,7 +28,19 @@ namespace grapher.Models.Options.Cap
+         {
+             public CapType Type { get; set; }
+ 
+-            public string Name => Type.ToString();
++            public string Name
++            {
++                get
++                {
++                    switch (Type)
++                    {
++                        case CapType.Output: return "输出";
++                        case CapType.Both: return "两者";
++                        case CapType.Input:
++                        default: return "输入";
++                    }
++                }
++            }
+ 
+             public override string ToString() => Name;
+         }
+diff --git a/grapher/Models/Options/CheckBoxOption.cs b/grapher/Models/Options/CheckBoxOption.cs
+index 8c125ec..a2dfce5 100644
+--- a/grapher/Models/Options/CheckBoxOption.cs
++++ b/grapher/Models/Options/CheckBoxOption.cs
+@@ -105,7 +105,7 @@ namespace grapher.Models.Options
+         public void SetActiveValue(bool gain)
+         {
+             CheckBox.Checked = gain;
+-            var activeValueString = gain ? "Gain" : "Legacy";
++            var activeValueString = gain ? "增益" : "旧版";
+             ActiveValueLabel.SetValue(activeValueString);
+         }
+     }
+diff --git a/grapher/Models/Options/LUT/LUTPanelOptions.cs b/grapher/Models/Options/LUT/LUTPanelOptions.cs
+index eedcfa8..98c64f1 100644
+--- a/grapher/Models/Options/LUT/LUTPanelOptions.cs
++++ b/grapher/Models/Options/LUT/LUTPanelOptions.cs
+@@ -148,7 +148,7 @@ namespace grapher.Models.Options.LUT
+         {
+             if (string.IsNullOrWhiteSpace(userText))
+             {
+-                throw new ApplicationException("Text must be entered in text box to fill Look Up Table.");
++                throw new ApplicationException("请在文本框中输入数据以填充查找表。");
+             }
+ 
+             Vec2<float>[] points = new Vec2<float>[AccelArgs.MaxLutPoints];
+@@ -161,12 +161,12 @@ namespace grapher.Models.Options.LUT
+ 
+             if (pointsCount < 2)
+             {
+-                throw new ApplicationException("At least 2 points required");
++                throw new ApplicationException("至少需要 2 个点。");
+             }
+ 
+             if (pointsCount > AccelArgs.MaxLutPoints)
+             {
+-                throw new ApplicationException($"Number of points exceeds max ({AccelArgs.MaxLutPoints})");
++                throw new ApplicationException($"点数超过上限（{AccelArgs.MaxLutPoints}）。");
+             }
+ 
+             foreach(var pointEntry in userTextSplit)
+@@ -175,7 +175,7 @@ namespace grapher.Models.Options.LUT
+ 
+                 if (pointSplit.Length != 2)
+                 {
+-                    throw new ApplicationException($"Point at index {index} is malformed. Expected format: x,y; Given: {pointEntry.Trim()}");
++                    throw new ApplicationException($"第 {index} 个点格式错误。应为 x,y；实际为：{pointEntry.Trim()}");
+                 }
+ 
+                 float x;
+@@ -187,17 +187,17 @@ namespace grapher.Models.Options.LUT
+                 }
+                 catch (Exception ex)
+                 {
+-                    throw new ApplicationException($"X-value for point at index {index} is malformed. Expected: float. Given: {pointSplit[0]}", ex);
++                    throw new ApplicationException($"第 {index} 个点的 X 值格式错误。应为数字；实际为：{pointSplit[0]}", ex);
+                 }
+ 
+                 if (x <= 0)
+                 {
+-                    throw new ApplicationException($"X-value for point at index {index} is less than or equal to 0. Point (0,0) is implied and should not be specified in points text.");
++                    throw new ApplicationException($"第 {index} 个点的 X 值必须大于 0。原点（0,0）已默认包含，请勿在查找表文本中填写。");
+                 }
+ 
+                 if (x <= lastX)
+                 {
+-                    throw new ApplicationException($"X-value for point at index {index} is less than or equal to previous x-value. Value: {x} Previous: {lastX}");
++                    throw new ApplicationException($"第 {index} 个点的 X 值必须大于前一个 X 值。当前值：{x}，前一个值：{lastX}");
+                 }
+ 
+                 lastX = x;
+@@ -208,12 +208,12 @@ namespace grapher.Models.Options.LUT
+                 }
+                 catch (Exception ex)
+                 {
+-                    throw new ApplicationException($"Y-value for point at index {index} is malformed. Expected: float. Given: {pointSplit[1]}", ex);
++                    throw new ApplicationException($"第 {index} 个点的 Y 值格式错误。应为数字；实际为：{pointSplit[1]}", ex);
+                 }
+ 
+                 if (y <= 0)
+                 {
+-                    throw new ApplicationException($"Y-value for point at index {index} is less than or equal to 0. Value: {y}");
++                    throw new ApplicationException($"第 {index} 个点的 Y 值必须大于 0。当前值：{y}");
+                 }
+ 
+                 points[index] = new Vec2<float> { x = x, y = y };
+diff --git a/grapher/Models/Options/LUT/LutApplyOptions.cs b/grapher/Models/Options/LUT/LutApplyOptions.cs
+index 61cae61..a7f6750 100644
+--- a/grapher/Models/Options/LUT/LutApplyOptions.cs
++++ b/grapher/Models/Options/LUT/LutApplyOptions.cs
+@@ -25,7 +25,18 @@ namespace grapher.Models.Options.LUT
+         {
+             public LutApplyType Type { get; set; }
+ 
+-            public string Name => Type.ToString();
++            public string Name
++            {
++                get
++                {
++                    switch (Type)
++                    {
++                        case LutApplyType.Velocity: return "速度";
++                        case LutApplyType.Sensitivity:
++                        default: return "灵敏度";
++                    }
++                }
++            }
+ 
+             public override string ToString() => Name;
+         }
+diff --git a/grapher/Models/Options/TextOption.cs b/grapher/Models/Options/TextOption.cs
+index 1f8034d..062e670 100644
+--- a/grapher/Models/Options/TextOption.cs
++++ b/grapher/Models/Options/TextOption.cs
+@@ -11,8 +11,8 @@ namespace grapher.Models.Options
+     {
+         #region Constants
+ 
+-        public const string LUTLayoutExpandedText = "This mode is for experts only. Format: x1,y1;x2,y2;...xn,yn;";
+-        public const string LUTLayoutShortenedText = "Experts only.";
++        public const string LUTLayoutExpandedText = "此模式仅适合高级用户。格式: x1,y1;x2,y2;...xn,yn;";
++        public const string LUTLayoutShortenedText = "高级用户专用。";
+ 
+         #endregion Constants
+ 
+diff --git a/grapher/Models/Serialized/SettingsManager.cs b/grapher/Models/Serialized/SettingsManager.cs
+index dddbfbc..95b2ace 100644
+--- a/grapher/Models/Serialized/SettingsManager.cs
++++ b/grapher/Models/Serialized/SettingsManager.cs
+@@ -356,16 +356,16 @@ namespace grapher.Models.Serialized
+                         return;
+                     }
+ 
+-                    SelectedTheme = item.Text;
+-                    var colorScheme = ColorSchemeManager.FromName(item.Text);
++                    SelectedTheme = item.Name;
++                    var colorScheme = ColorSchemeManager.FromName(item.Name);
+ 
+                     Theme.CurrentScheme = colorScheme;
+                     Theme.Apply(Form);
+                     GuiSettings.CurrentColorScheme = colorScheme.Name;
+                     GuiSettings.Save();
+ 
+-                    MessageBox.Show(@"If you switched between a light and dark theme, some colors might be off. 
+-If this is the case, please restart the app to apply all colors correctly."); 
++                    MessageBox.Show(@"如果你在浅色和深色主题之间切换，部分颜色可能显示不正确。
++如果出现这种情况，请重启程序以正确应用所有颜色。");
+                 };
+             }
+         }
+diff --git a/grapher/Models/Theming/ColorSchemeManager.cs b/grapher/Models/Theming/ColorSchemeManager.cs
+index 1a4909d..0134bd3 100644
+--- a/grapher/Models/Theming/ColorSchemeManager.cs
++++ b/grapher/Models/Theming/ColorSchemeManager.cs
+@@ -69,5 +69,18 @@ namespace grapher.Models.Theming
+             var scheme = schemes.FirstOrDefault(s=> s.Name == name);
+             return scheme ?? ColorScheme.LightTheme;
+         }
++
++        public static string GetDisplayName(ColorScheme scheme)
++        {
++            switch (scheme?.Name)
++            {
++                case "Light Theme": return "浅色主题";
++                case "Light Streamer Theme": return "浅色直播主题";
++                case "Dark Theme": return "深色主题";
++                case "Accented Dark Theme": return "强调色深色主题";
++                case "Dark Streamer Theme": return "深色直播主题";
++                default: return scheme?.Name ?? string.Empty;
++            }
++        }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/grapher/Program.cs b/grapher/Program.cs
+index bd7d2f9..fe1df24 100644
+--- a/grapher/Program.cs
++++ b/grapher/Program.cs
+@@ -16,7 +16,7 @@ namespace grapher
+ 
+             if (!result)
+             {
+-                MessageBox.Show("Another instance of the Raw Accel Grapher is already running.");
++                MessageBox.Show("Raw Accel 已经在运行。");
+                 return;
+             }
+ 
+@@ -36,7 +36,17 @@ namespace grapher
+         {
+             var ex = (Exception)e.ExceptionObject;
+             System.IO.File.WriteAllText("error.log", ex.ToString());
+-            MessageBox.Show(ex.Message, "Error");
++            MessageBox.Show(TranslateUserMessage(ex.Message), "错误");
++        }
++
++        private static string TranslateUserMessage(string message)
++        {
++            if (message == "Raw Accel is not installed, run installer.exe")
++            {
++                return "尚未安装 Raw Accel，请先运行 installer.exe。";
++            }
++
++            return message;
+         }
+     }
+ }
