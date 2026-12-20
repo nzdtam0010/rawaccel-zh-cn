@@ -1,8 +1,8 @@
 # Raw Accel 简体中文汉化版
 
-本仓库基于 Raw Accel v1.7.0，提供 Windows 图形界面的简体中文汉化源码和安装包。此项目是社区汉化版，并非 Raw Accel 官方发行版本。原项目及官方发布请访问 [RawAccelOfficial/rawaccel](https://github.com/RawAccelOfficial/rawaccel)。
+本仓库基于 Raw Accel v1.7.1，提供 Windows 图形界面的简体中文汉化源码和安装包。此项目是社区汉化版，并非 Raw Accel 官方发行版本。原项目及官方发布请访问 [RawAccelOfficial/rawaccel](https://github.com/RawAccelOfficial/rawaccel)。
 
-汉化范围包括主窗口、菜单、参数、图表、设备设置、提示与关于窗口。驱动、协议、配置 JSON 字段、签名及安装逻辑未修改。修改清单见 [README_CN.txt](README_CN.txt)，对应补丁见 [chinese-ui.patch](chinese-ui.patch)。
+汉化范围包括主窗口、菜单、参数、图表、设备管理、提示、参数校验错误与关于窗口。驱动、协议、配置 JSON 字段、签名及安装逻辑未修改。修改清单见 [README_CN.txt](README_CN.txt)，对应补丁见 [chinese-ui.patch](chinese-ui.patch)。
 
 下载汉化安装包请查看本仓库的 Releases。构建源码需要 Visual Studio/MSBuild、.NET Framework 4.7.2 Targeting Pack、Visual C++ 工具链和 Windows Driver Kit；GUI 项目还依赖 Newtonsoft.Json 13.0.1。原作者版权及 MIT 许可见 [LICENSE](LICENSE)。
 
