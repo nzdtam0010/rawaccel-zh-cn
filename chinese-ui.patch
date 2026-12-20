@@ -193,7 +193,7 @@ index dd946f4..4ca3624 100644
              MinimizeBox = false;
              FormBorderStyle = FormBorderStyle.FixedDialog;
 diff --git a/grapher/Form1.Designer.cs b/grapher/Form1.Designer.cs
-index d6311cc..e64bd1b 100644
+index d6311cc..4296e2c 100644
 --- a/grapher/Form1.Designer.cs
 +++ b/grapher/Form1.Designer.cs
 @@ -488,7 +488,7 @@ namespace grapher
@@ -493,9 +493,12 @@ index d6311cc..e64bd1b 100644
              this.ByComponentCheckBox.UseVisualStyleBackColor = true;
              // 
              // WholeCheckBox
-@@ -1017,7 +1017,7 @@ namespace grapher
+@@ -1015,9 +1015,9 @@ namespace grapher
+             this.WholeCheckBox.AutoSize = true;
+             this.WholeCheckBox.Location = new System.Drawing.Point(43, 104);
              this.WholeCheckBox.Name = "WholeCheckBox";
-             this.WholeCheckBox.Size = new System.Drawing.Size(57, 17);
+-            this.WholeCheckBox.Size = new System.Drawing.Size(57, 17);
++            this.WholeCheckBox.Size = new System.Drawing.Size(95, 17);
              this.WholeCheckBox.TabIndex = 11;
 -            this.WholeCheckBox.Text = "Whole";
 +            this.WholeCheckBox.Text = "整体矢量";
@@ -951,7 +954,7 @@ index d6311cc..e64bd1b 100644
 -            chartArea5.AxisX.Title = "Input Speed (count/ms)";
 -            chartArea5.AxisY.Title = "Output Speed (counts/ms)";
 +            chartArea5.AxisX.Title = "输入速度（计数/毫秒）";
-+            chartArea5.AxisY.Title = "输出速度（计数/毫秒）";
++            chartArea5.AxisY.Title = "输出速度";
              chartArea5.Name = "ChartArea1";
              this.VelocityChartY.ChartAreas.Add(chartArea5);
              legend5.Name = "Legend1";
@@ -992,7 +995,7 @@ index d6311cc..e64bd1b 100644
 -            chartArea6.AxisX.Title = "Input Speed (counts/ms)";
 -            chartArea6.AxisY.Title = "Ratio of Output to Input)";
 +            chartArea6.AxisX.Title = "输入速度（计数/毫秒）";
-+            chartArea6.AxisY.Title = "输出/输入比值";
++            chartArea6.AxisY.Title = "输出/输入";
              chartArea6.Name = "ChartArea1";
              this.AccelerationChartY.ChartAreas.Add(chartArea6);
              legend6.Name = "Legend1";
@@ -1079,7 +1082,7 @@ index d6311cc..e64bd1b 100644
 -            chartArea3.AxisX.Title = "Input Speed (count/ms)";
 -            chartArea3.AxisY.Title = "Output Speed (counts/ms)";
 +            chartArea3.AxisX.Title = "输入速度（计数/毫秒）";
-+            chartArea3.AxisY.Title = "输出速度（计数/毫秒）";
++            chartArea3.AxisY.Title = "输出速度";
              chartArea3.Name = "ChartArea1";
              this.VelocityChart.ChartAreas.Add(chartArea3);
              legend3.Name = "Legend1";
@@ -1125,7 +1128,7 @@ index d6311cc..e64bd1b 100644
 -            chartArea1.AxisX.Title = "Input Speed (counts/ms)";
 -            chartArea1.AxisY.Title = "Ratio of Output to Input";
 +            chartArea1.AxisX.Title = "输入速度（计数/毫秒）";
-+            chartArea1.AxisY.Title = "输出/输入比值";
++            chartArea1.AxisY.Title = "输出/输入";
              chartArea1.Name = "ChartArea1";
              this.AccelerationChart.ChartAreas.Add(chartArea1);
              legend1.Name = "Legend1";
